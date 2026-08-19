@@ -48,7 +48,7 @@
 				<input type = "text" name ="word" value = "${searchWord}"/>
 				<input type="radio" name="radiobutton" value="startFrom" checked="checked">
 				から始まる
-				<input type="submit" value = "検索">
+				<input type="submit" value = "検索A">
 			</form>
 		</div>
 
