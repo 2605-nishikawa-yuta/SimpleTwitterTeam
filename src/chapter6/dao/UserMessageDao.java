@@ -26,7 +26,8 @@ public class UserMessageDao {
 			sql.append(" messages.user_id as user_id, ");
 			sql.append(" users.account as account, ");
 			sql.append(" users.name as name, ");
-			sql.append(" messages.created_date as created_date ");  sql.append("FROM messages ");
+			sql.append(" messages.created_date as created_date ");
+			sql.append("FROM messages ");
 			sql.append("INNER JOIN users ");
 			sql.append("ON messages.user_id = users.id ");
 			sql.append("WHERE messages.created_date BETWEEN ? AND ? ");
@@ -48,17 +49,23 @@ public class UserMessageDao {
 				ps.setInt(3, userId);
 
 				if (!StringUtils.isBlank(searchWord)) {
-					ps.setString(4, "%" + searchWord + "%");
+					if (likeSearch != null && likeSearch.equals("startFrom")) {
+						ps.setString(4, searchWord + "%");
+					} else {
+						ps.setString(4, "%" + searchWord + "%");
+					}
 				}
 			} else {
 				if (!StringUtils.isBlank(searchWord)) {
-					ps.setString(3, "%" + searchWord + "%");
+					if (likeSearch != null && likeSearch.equals("startFrom")) {
+						ps.setString(3, searchWord + "%");
+					} else {
+						ps.setString(3, "%" + searchWord + "%");
+					}
 				}
 			}
 
-
 			ResultSet rs = ps.executeQuery();
-
 			List<UserMessage> messages = toUserMessages(rs);
 			return messages;
 		} catch (SQLException e) {
@@ -69,23 +76,18 @@ public class UserMessageDao {
 	}
 
 	private List<UserMessage> toUserMessages(ResultSet rs) throws SQLException {
-
 		List<UserMessage> messages = new ArrayList<UserMessage>();
-		try {
-			while (rs.next()) {
-				UserMessage message = new UserMessage();
-				message.setId(rs.getInt("id"));
-				message.setText(rs.getString("text"));
-				message.setUserId(rs.getInt("user_id"));
-				message.setAccount(rs.getString("account"));
-				message.setName(rs.getString("name"));
-				message.setCreatedDate(rs.getTimestamp("created_date"));
+		while (rs.next()) {
+			UserMessage message = new UserMessage();
+			message.setId(rs.getInt("id"));
+			message.setText(rs.getString("text"));
+			message.setUserId(rs.getInt("user_id"));
+			message.setAccount(rs.getString("account"));
+			message.setName(rs.getString("name"));
+			message.setCreatedDate(rs.getTimestamp("created_date"));
 
-				messages.add(message);
-			}
-			return messages;
-		} finally {
-			close(rs);
+			messages.add(message);
 		}
+		return messages;
 	}
 }
